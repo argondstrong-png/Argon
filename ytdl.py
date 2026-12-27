@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Simple YouTube link downloader built on yt-dlp.
+"""YouTube / Facebook / Instagram link downloader built on yt-dlp.
+
+Prefer a page where you paste a link? Run: python app.py
 
 Use only for content you have the right to download (your own videos,
 Creative Commons / public domain, or where the uploader allows it).
@@ -10,6 +12,7 @@ Examples:
   python ytdl.py -q 720 URL1 URL2                      # cap at 720p
   python ytdl.py -f links.txt -o downloads             # batch from a file
   python ytdl.py --subs URL                            # also grab subtitles
+  python ytdl.py --cookies-from-browser chrome URL     # posts that need a login
 """
 import argparse
 import sys
@@ -17,7 +20,7 @@ import sys
 try:
     import yt_dlp
 except ImportError:
-    sys.exit("yt-dlp is not installed. Run: pip install -U yt-dlp")
+    sys.exit("yt-dlp is not installed. Run: pip install -U -r requirements.txt")
 
 
 def build_opts(args):
@@ -28,7 +31,11 @@ def build_opts(args):
         "continuedl": True,
         "ignoreerrors": True,
         "retries": 5,
+        # YouTube needs a JavaScript runtime; use whichever is installed.
+        "js_runtimes": {"deno": {}, "node": {}},
     }
+    if args.cookies_from_browser:
+        opts["cookiesfrombrowser"] = (args.cookies_from_browser,)
     if args.audio:
         opts["format"] = "bestaudio/best"
         opts["postprocessors"] = [{
@@ -47,14 +54,16 @@ def build_opts(args):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Download YouTube links with yt-dlp")
-    p.add_argument("urls", nargs="*", help="YouTube video/playlist URLs")
+    p = argparse.ArgumentParser(description="Download YouTube, Facebook and Instagram links")
+    p.add_argument("urls", nargs="*", help="video/playlist URLs")
     p.add_argument("-f", "--file", help="text file with one URL per line")
     p.add_argument("-o", "--output", default="downloads", help="output folder")
     p.add_argument("-a", "--audio", action="store_true", help="audio only (mp3)")
     p.add_argument("-q", "--quality", type=int, help="max video height, e.g. 720")
     p.add_argument("--playlist", action="store_true", help="download whole playlists")
     p.add_argument("--subs", action="store_true", help="download English subtitles")
+    p.add_argument("--cookies-from-browser", metavar="BROWSER",
+                   help="use your login from chrome, firefox, edge, safari...")
     args = p.parse_args()
 
     urls = list(args.urls)

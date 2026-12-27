@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video downloader</title>
+<style>
+:root { color-scheme: light dark; --bg:#f3f5f4; --fg:#18211e; --mute:#56635e; --line:#87938e; --accent:#0b6b50; --on:#fff; --bad:#a82a1c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141a18; --fg:#e8eeeb; --mute:#a2b0aa; --line:#66736d; --accent:#6fd3b0; --on:#0c1f18; --bad:#ff9d8f; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.5 system-ui,sans-serif; }
+main { max-width:600px; margin:0 auto; padding:12vh 20px 40px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 6px; }
+p { margin:0; color:var(--mute); }
+form { margin:28px 0; display:grid; gap:12px; }
+label { font-weight:600; }
+input, select, button { font:inherit; min-height:50px; padding:0 14px; border-radius:8px; border:1px solid var(--line); background:transparent; color:inherit; width:100%; }
+select option { background:var(--bg); color:var(--fg); }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+button { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:600; cursor:pointer; }
+button:disabled { opacity:.6; cursor:default; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+progress { width:100%; height:10px; accent-color:var(--accent); margin-top:8px; }
+#status { color:var(--fg); overflow-wrap:anywhere; }
+#status.bad { color:var(--bad); }
+#files a { display:block; padding:12px 0; color:var(--accent); overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+<h1>Video downloader</h1>
+<p>Works with YouTube, Facebook and Instagram links.</p>
+<form id="form">
+  <label for="url">Video link</label>
+  <input id="url" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus>
+  <div class="row">
+    <select id="quality" aria-label="Quality">
+      <option value="best">Best (MP4)</option>
+      <option value="720">Up to 720p</option>
+      <option value="480">Up to 480p</option>
+      <option value="audio">Audio only (MP3)</option>
+    </select>
+    <button id="go">Download</button>
+  </div>
+</form>
+<p id="status" role="status"></p>
+<progress id="bar" max="100" aria-label="Download progress" hidden></progress>
+<div id="files"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const say = (text, bad) => { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; };
+async function call(path, options) {
+  let res;
+  try { res = await fetch(path, options); }
+  catch { throw new Error('The downloader stopped running. Start app.py again.'); }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  $('go').disabled = true;
+  $('files').replaceChildren();
+  say('Starting…');
+  try {
+    const { id } = await call('/download', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: $('url').value, quality: $('quality').value }) });
+    let job;
+    while (true) {
+      job = await call('/job/' + id);
+      if (job.status === 'error') throw new Error(job.error);
+      if (job.status === 'done') break;
+      $('bar').hidden = false;
+      if (job.status === 'downloading' && job.percent) $('bar').value = job.percent;
+      else $('bar').removeAttribute('value');
+      say({ waiting: 'Waiting for the current download…', processing: 'Preparing the file…' }[job.status]
+        || (job.percent ? `Downloading ${job.percent}%` : 'Finding the video…'));
+      await new Promise(r => setTimeout(r, 700));
+    }
+    say(job.files.length > 1 ? 'Ready. Tap each file to save it.' : 'Ready. If it didn’t save by itself, tap the file.');
+    job.files.forEach((name, i) => {
+      const a = document.createElement('a');
+      a.href = `/file/${id}/${i}`; a.download = name; a.textContent = name;
+      $('files').append(a);
+    });
+    if (job.files.length === 1) $('files').firstChild.click();
+  } catch (err) { say(err.message, true); }
+  $('bar').hidden = true;
+  $('go').disabled = false;
+};
+</script>
+</body>
+</html>
