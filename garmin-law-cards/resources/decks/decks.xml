@@ -1,7 +1,0 @@
-<resources>
-    <jsonData id="Oblicon" filename="oblicon.json"/>
-    <jsonData id="Perfam" filename="perfam.json"/>
-    <jsonData id="Corpo" filename="corpo.json"/>
-    <jsonData id="Consti" filename="consti.json"/>
-    <jsonData id="Crim" filename="crim.json"/>
-</resources>

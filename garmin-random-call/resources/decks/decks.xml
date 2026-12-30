@@ -1,0 +1,8 @@
+<resources>
+    <jsonData id="Commercial" filename="commercial.json"/>
+    <jsonData id="Succession" filename="succession.json"/>
+    <jsonData id="Evidence" filename="evidence.json"/>
+    <jsonData id="Taxation" filename="taxation.json"/>
+    <jsonData id="Property" filename="property.json"/>
+    <jsonData id="AdminLaw" filename="adminlaw.json"/>
+</resources>
