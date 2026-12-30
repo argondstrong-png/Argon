@@ -1,0 +1,18 @@
+<strings>
+    <string id="AppName">Law Cards</string>
+    <string id="DeckOblicon">Obligations</string>
+    <string id="DeckPerfam">Persons &amp; Family</string>
+    <string id="DeckCorpo">Corporation</string>
+    <string id="DeckConsti">Constitution</string>
+    <string id="DeckCrim">Criminal Law</string>
+    <string id="Known">known</string>
+    <string id="TapToStart">Tap to start</string>
+    <string id="TapToFlip">Tap for answer</string>
+    <string id="Again">Again</string>
+    <string id="KnewIt">Knew it</string>
+    <string id="Done">Deck done</string>
+    <string id="RetryMissed">Tap to retry missed</string>
+    <string id="TapToExit">Tap for decks</string>
+    <string id="Reset">Reset progress</string>
+    <string id="ResetConfirm">Reset all progress?</string>
+</strings>
